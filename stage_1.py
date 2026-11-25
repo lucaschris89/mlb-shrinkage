@@ -1,10 +1,9 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from estimators import mle_estimate
 
 data_read = pd.read_csv('data/processed/batting_2026_model.csv')
 
-def mle_estimate(AB,H):
-    return H/AB
 
 
 data_read["avg_early"] = mle_estimate(data_read["AB_early"],data_read["H_early"])
