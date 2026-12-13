@@ -5,7 +5,6 @@ from estimators import mle_estimate
 data_read = pd.read_csv('data/processed/batting_2026_model.csv')
 
 
-
 data_read["avg_early"] = mle_estimate(data_read["AB_early"],data_read["H_early"])
 data_read["avg_rest"] = mle_estimate(data_read["AB_rest"],data_read["H_rest"])
 
