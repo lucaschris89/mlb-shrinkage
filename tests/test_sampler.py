@@ -18,4 +18,22 @@ def test_log_target_1():
 def test_metropolis_step_1():
     rng = np.random.default_rng(42)
     thetas = np.array([.2,.3,.4])
-    assert metropolis_step(2,5,thetas,0,rng) == (pytest.approx(2), pytest.approx(5), True)
+    assert metropolis_step(2,5,thetas,0,0,rng) == (pytest.approx(2), pytest.approx(5), True)
+
+def test_metropolis_step_2():
+    rng = np.random.default_rng(42)
+    thetas = np.array([.2,.3,.4])
+    alpha = 2
+    beta = 5
+    counter = 0
+    for i in range(50):
+        alpha,beta,accepted = metropolis_step(alpha,beta,thetas,0,0.5,rng)
+        counter += accepted
+    assert counter > 0
+    assert alpha/(alpha + beta) == pytest.approx(2/7)
+
+def test_metropolis_step_3():
+    rng = np.random.default_rng(42)
+    thetas = np.array([.2, .3, .4])
+    alpha_new, beta_new, accepted = metropolis_step(2, 5, thetas, .5, 0, rng)
+    assert alpha_new +beta_new == pytest.approx(7)

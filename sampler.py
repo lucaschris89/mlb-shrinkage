@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.special import gammaln
+from scipy.special import gammaln,logit,expit
 
 
 
@@ -16,18 +16,23 @@ def log_target(alpha, beta, thetas):
     total = beta_density + skill_1 + skill_2 + prior
     return total
 
-def metropolis_step(alpha,beta,thetas,step_size,rng):
-    proposed_log_a = np.log(alpha) + (step_size * rng.normal())
-    proposed_log_b = np.log(beta)  + (step_size * rng.normal())
-    alpha_new = np.exp(proposed_log_a)
-    beta_new = np.exp(proposed_log_b)
+def metropolis_step(alpha,beta,thetas,step_mu,step_kappa,rng):
+    mu = alpha/(alpha+beta)
+    kappa = alpha + beta
+
+    proposed_mu = logit(mu) + (step_mu * rng.normal())
+    proposed_kappa = np.log(kappa)  + (step_kappa * rng.normal())
+    mu_new = expit(proposed_mu)
+    kappa_new = np.exp(proposed_kappa)
+    alpha_new = mu_new * kappa_new
+    beta_new = (1-mu_new) * kappa_new
     spread = log_target(alpha_new,beta_new,thetas) - log_target(alpha,beta,thetas)
     if np.log(rng.uniform()) < spread:
         return alpha_new, beta_new, True
     else:
         return alpha, beta, False
 
-def run_sampler(AB,H,n_iter,step_size,rng):
+def run_sampler(AB,H,n_iter,step_mu,step_kappa,rng):
     N = len(AB)
     alpha_draws = np.empty(n_iter)
     beta_draws = np.empty(n_iter)
@@ -38,10 +43,10 @@ def run_sampler(AB,H,n_iter,step_size,rng):
 
     for i in range(n_iter):
         thetas = draw_thetas(alpha,beta,AB,H,rng)
-        alpha, beta, was_accepted = metropolis_step(alpha,beta,thetas,step_size,rng)
+        alpha, beta, was_accepted = metropolis_step(alpha,beta,thetas,step_mu,step_kappa,rng)
         counter += was_accepted
         thetas_draws[i] = thetas
         alpha_draws[i] = alpha
         beta_draws[i] = beta
-    return alpha_draws, beta_draws, thetas_draws, (counter/n_iter) 
+    return alpha_draws, beta_draws, thetas_draws, (counter/n_iter)
 
