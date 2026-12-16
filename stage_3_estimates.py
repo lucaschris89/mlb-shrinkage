@@ -32,4 +32,9 @@ mse = ((full_estimate - avg_rest) ** 2).mean()
 print(f"MSE: {mse}")
 
 
-
+keep_draw_size = alpha_trim + beta_trim
+print(f".05: {np.quantile(keep_draw_size, 0.05)}")
+print(f".25: {np.quantile(keep_draw_size, 0.25)}")
+print(f".50: {np.quantile(keep_draw_size, 0.5)}")
+print(f".75: {np.quantile(keep_draw_size, 0.75)}")
+print(f".95: {np.quantile(keep_draw_size, 0.95)}")
