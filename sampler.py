@@ -73,11 +73,11 @@ def run_sampler(AB,H,n_iter,step_mu,step_kappa,rng):
         beta_draws[i] = beta
     return alpha_draws, beta_draws, thetas_draws, (counter/n_iter)
 
-def run_marginal_sampler(AB,H,n_iter,step_mu,step_kappa,rng):
+def run_marginal_sampler(AB,H,n_iter,step_mu,step_kappa,rng,alpha_start,beta_start):
     alpha_draws = np.empty(n_iter)
     beta_draws = np.empty(n_iter)
-    alpha = 1
-    beta = 1
+    alpha = alpha_start
+    beta = beta_start
     counter = 0
 
     for i in range(n_iter):
