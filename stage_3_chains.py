@@ -1,6 +1,7 @@
 import pandas as pd
 import numpy as np
 from sampler import run_marginal_sampler
+from diagnostics import r_hat
 import matplotlib.pyplot as plt
 
 
@@ -22,6 +23,8 @@ for i in range(4):
     mean.append(average[2000:])
     print(run_list[i][0],accept_rate)
 
+print(f"r_hat-logsize: {r_hat(log_size)}")
+print(f"r_hat-mean: {r_hat(mean)}")
 
 
 plt.figure()
@@ -39,3 +42,4 @@ plt.ylabel("alpha/(alpha + beta)")
 plt.savefig("figures/chains_mean.png")
 
 plt.show()
+
