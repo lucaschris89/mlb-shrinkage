@@ -19,11 +19,24 @@ size = alpha_draws + beta_draws
 average = alpha_draws/(alpha_draws + beta_draws)
 
 plt.figure()
+plt.xlabel("Iteration")
+plt.ylabel("alpha + beta")
 plt.plot(size)
 plt.savefig("figures/trace_size_after.png")
 
 
 plt.figure()
+plt.xlabel("Iteration")
+plt.ylabel("alpha/(alpha + beta)")
 plt.plot(average)
 plt.savefig('figures/trace_average_after.png')
+
+
+log_size = np.log(size)
+
+plt.figure()
+plt.xlabel("Iteration")
+plt.ylabel("log size")
+plt.plot(log_size)
+plt.savefig('figures/trace_log_size_after.png')
 plt.show()

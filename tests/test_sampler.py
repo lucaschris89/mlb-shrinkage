@@ -1,4 +1,4 @@
-from sampler import draw_thetas, log_target, metropolis_step
+from sampler import draw_thetas, log_target, metropolis_step, log_marginal_target, metropolis_step_marginal
 import pytest
 import numpy as np
 
@@ -37,3 +37,15 @@ def test_metropolis_step_3():
     thetas = np.array([.2, .3, .4])
     alpha_new, beta_new, accepted = metropolis_step(2, 5, thetas, .5, 0, rng)
     assert alpha_new +beta_new == pytest.approx(7)
+
+def test_log_marginal_target_1():
+    rng = np.random.default_rng(42)
+    AB = np.array([10,20])
+    H = np.array([3,5])
+    assert log_marginal_target(2,5,AB,H) == pytest.approx(-21.0939, abs = 1e-4)
+
+def test_metropolis_step_marginal_1():
+    rng = np.random.default_rng(42)
+    AB = np.array([10,20])
+    H = np.array([3,5])
+    assert metropolis_step_marginal(2,5,AB,H,0,0,rng) == (pytest.approx(2), pytest.approx(5), True)
