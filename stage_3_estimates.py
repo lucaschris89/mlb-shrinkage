@@ -24,7 +24,7 @@ for a_draw, b_draw in zip(alpha_trim, beta_trim):
     total += eb_estimate(a_draw, b_draw,ab,h)
 
 full_estimate = total/len(alpha_trim)
-print(full_estimate[:5])
+
 
 
 avg_rest = (data_read["H_rest"] / data_read["AB_rest"])
@@ -33,8 +33,15 @@ print(f"MSE: {mse}")
 
 
 keep_draw_size = alpha_trim + beta_trim
-print(f".05: {np.quantile(keep_draw_size, 0.05)}")
-print(f".25: {np.quantile(keep_draw_size, 0.25)}")
-print(f".50: {np.quantile(keep_draw_size, 0.5)}")
-print(f".75: {np.quantile(keep_draw_size, 0.75)}")
-print(f".95: {np.quantile(keep_draw_size, 0.95)}")
+
+
+quantile_info = np.quantile(keep_draw_size, [0.05, 0.25, 0.5, 0.75, 0.95])
+post_mean = (alpha_trim / keep_draw_size).mean()
+skill_spread = np.sqrt((post_mean * (1 - post_mean)) / (quantile_info + 1))
+weight = ab.mean() / (quantile_info + ab.mean())
+
+print(f"Size quantiles: {quantile_info}")
+
+print(f"Weight: {weight}")
+print(f"skill spread: {skill_spread}")
+print(f" post mean: {post_mean}")
