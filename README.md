@@ -76,7 +76,7 @@ The data is already in the repository, so the first two scripts can be skipped. 
 
 ## Notes
 
-- The step size experiment on the original sampler is at commit `61eda46`, along with the code that made `trace_size_before.png` and `trace_average_before.png`.
+- The step size experiment on the original sampler is at commit `7c51721`, along with the code that made `trace_size_before.png` and `trace_average_before.png`.
 - I wrote the code in this repository myself. The model and samplers follow Gelman et al., *Bayesian Data Analysis* (3rd edition), section 5.3 and chapter 11. I used Claude to help diagnose the slow mixing in the first sampler and come up with the marginal sampler, to review my code and help with plotting, and to typeset the derivations I worked through by hand.
 
 ## References
