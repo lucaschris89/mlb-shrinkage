@@ -4,11 +4,11 @@ Hierarchical Bayesian model of MLB batting averages
 
 ## What this is
 
-This project asks how much you can trust an MLB batter's early-season average. It uses a beta-binomial hierarchical model, which treats each batter's true skill as a draw from a league-wide distribution. The data is 344 hitters from the 2026 season, with about 81 early at-bats each on average, and the model predicts each batter's average over the rest of the season.
+This project is about how much you can trust an MLB batter's early-season average. I used a beta-binomial hierarchical model, which treats each batter's true skill as a draw from a league-wide distribution. The data is 344 hitters from the 2026 season with about 81 early at-bats each on average, and I used those early at-bats to predict each batter's average over the rest of the season.
 
 ## Result
 
-The table compares four ways of predicting each batter's rest-of-season average from his early at-bats, scored by mean squared error (MSE).
+The table shows four ways of predicting each batter's rest-of-season average from his early at-bats, each scored by mean squared error (MSE).
 
 | Method | MSE |
 |---|---|
@@ -17,27 +17,27 @@ The table compares four ways of predicting each batter's rest-of-season average 
 | Empirical Bayes | 0.0011419 |
 | Full Bayesian model | 0.0011432 |
 
-The three shrinkage methods perform pretty much the same, and each reduces error by about 69% compared with the raw early average. They land so close together because early at-bats are noisy and say little about where a batter will finish, so both models pull every batter most of the way to the league average. At the posterior median of the size parameter, true skill varies by only about .013 across batters, and a batter's first 81 at-bats get about 7% of the weight in his estimate. The estimates lean on the league average far more than on the individual, which is why the error falls so much.
+The three shrinkage methods are pretty much the same, and each one reduces error by about 69% compared with the raw early average. I think they all come so close because early-season at-bats are noisy and don't give reliable information about where a batter will finish, so both models pull every batter most of the way to the league average. At the posterior median of the size parameter, true skill only varies by about .013 across batters, and a batter's first 81 at-bats get about 7% of the weight in his estimate. So the estimates rely on the league average a lot more than on the individual batter, which is why the error drops so much.
 
 ## Figures
 
 ![Shrinkage toward the league mean](figures/shrinkage.png)
 
-Each point is a batter, with his early-season average on the x-axis and the model's estimate on the y-axis. The points form a flat band because the model weights the league average so heavily that it pulls every batter toward the mean, about .248. The dashed line is where the points would fall if the model took early averages as is.
+Each point is a batter, with his early-season average on the x-axis and the model's estimate on the y-axis. The points turn into a flat band because the model weighs the league average so heavily that it pulls every batter toward the mean, which is about .248. The dashed line is where the points would be if the model took the early averages as is.
 
 ![Sampler comparison](figures/sampler_comparison.png)
 
-The panels show the log of the size parameter at each iteration, with the first sampler on the left and the second on the right. The first drifts slowly, while the second moves freely across the whole range.
+The panels show the log of the size parameter at each iteration, with the first sampler on the left and the second on the right. The first one drifts slowly and the second one moves freely across the whole range.
 
 ## How the sampler was built
 
-The first sampler was Metropolis-within-Gibbs. Each iteration draws every batter's skill, then takes one Metropolis step on alpha and beta, for 20,000 iterations. The problem was that the size parameter (alpha + beta) drifted slowly and never settled. In a step size experiment on 2,000 iterations, a step of 0.10 gave 7.3% acceptance and ended at a size of 454, a step of 0.05 gave 15.9% and 397, and a step of 0.02 gave 49.3% and 201. The answer depended on the step size, which was not going to work.
+The first sampler was Metropolis-within-Gibbs. Each iteration draws every batter's skill and then takes one Metropolis step on alpha and beta, for 20,000 iterations. The problem was that the size parameter (alpha + beta) drifted slowly and never settled. I ran a step size experiment on 2,000 iterations, where a step of 0.10 gave 7.3% acceptance and ended at a size of 454, a step of 0.05 gave 15.9% and 397, and a step of 0.02 gave 49.3% and 201. So the answer depended on the step size, which wasn't going to work.
 
-Next I changed the proposal to move in mean and size coordinates (logit of the mean, log of the size), with the Jacobian worked out by hand. The size trace then wandered as high as 160,000. To see whether that was a bug, I computed the log marginal likelihood at a fixed mean of .248 for different sizes. It drops by only 0.65 between a size of 941 and a size of 1,000,000, so the data says the size is large but cannot say how large.
+Next I tried proposing in mean and size coordinates (logit of the mean, log of the size), with the Jacobian worked out by hand. After that the size trace wandered as high as 160,000. To see whether that was a bug, I computed the log marginal likelihood at a fixed mean of .248 for different sizes. It only drops by 0.65 between a size of 941 and a size of 1,000,000, so the data says the size is large but it can't say how large.
 
-The slow mixing came from the sampler itself. The batters' skills and the size parameter were constraining each other, so when they were updated in turns, each could only move a little at a time. The second sampler integrates the skills out and samples alpha and beta directly from the marginal posterior. It accepts about 47% of proposals and covers the whole range of sizes.
+The slow mixing was coming from the sampler itself. The batters' skills and the size parameter were constraining each other, so when they were updated in turns each one could only move a little at a time. The second sampler integrates the skills out and samples alpha and beta directly from the marginal posterior. It accepts about 47% of proposals and covers the whole range of sizes.
 
-To check it, I ran four chains of 20,000 iterations from spread-out starting values. R-hat was 1.002 for the log size and 1.001 for the mean. In a simulation study with known alpha and beta, 90% intervals covered the truth in 88 to 96% of 50 simulated datasets.
+To check it, I ran four chains of 20,000 iterations from spread-out starting values, and R-hat was 1.002 for the log size and 1.001 for the mean. I also ran a simulation study with known alpha and beta, and the 90% intervals covered the truth in 88 to 96% of 50 simulated datasets.
 
 ## How to run it
 
